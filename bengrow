@@ -1,0 +1,65 @@
+-- DELETER OF VISUAL SPAWNER
+
+-- Services
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local Player = Players.LocalPlayer
+local Character = Player.Character or Player.CharacterAdded:Wait()
+local PlayerGui = Player:WaitForChild("PlayerGui")
+
+-- Cleanup
+local GUI_NAME = "DeleteEquippedToolUI"
+if PlayerGui:FindFirstChild(GUI_NAME) then
+    PlayerGui[GUI_NAME]:Destroy()
+end
+
+-- GUI Setup
+local screenGui = Instance.new("ScreenGui", PlayerGui)
+screenGui.Name = GUI_NAME
+screenGui.ResetOnSpawn = false
+
+-- Delete Button
+local deleteButton = Instance.new("TextButton", screenGui)
+deleteButton.Size = UDim2.new(0, 180, 0, 40)
+deleteButton.Position = UDim2.new(1, -200, 1, -60)
+deleteButton.AnchorPoint = Vector2.new(0, 0)
+deleteButton.BackgroundColor3 = Color3.fromRGB(180, 40, 40)
+deleteButton.TextColor3 = Color3.new(1, 1, 1)
+deleteButton.TextSize = 14
+deleteButton.Font = Enum.Font.GothamBold
+deleteButton.Text = "🗑️ Delete Equipped Tool"
+Instance.new("UICorner", deleteButton).CornerRadius = UDim.new(0, 8)
+
+-- Function: Delete equipped tool
+deleteButton.MouseButton1Click:Connect(function()
+    local equippedTool = Character:FindFirstChildOfClass("Tool")
+    if equippedTool then
+        equippedTool:Destroy()
+    else
+        warn("No equipped tool equipped.")
+    end
+end)
+
+-- Toggle Button for mobile
+local toggleButton = Instance.new("TextButton", screenGui)
+toggleButton.Size = UDim2.new(0, 40, 0, 40)
+toggleButton.Position = UDim2.new(1, -50, 1, -110)
+toggleButton.AnchorPoint = Vector2.new(0, 0)
+toggleButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+toggleButton.TextColor3 = Color3.new(1, 1, 1)
+toggleButton.TextSize = 18
+toggleButton.Font = Enum.Font.GothamBold
+toggleButton.Text = "☰"
+Instance.new("UICorner", toggleButton).CornerRadius = UDim.new(0, 8)
+
+toggleButton.MouseButton1Click:Connect(function()
+    deleteButton.Visible = not deleteButton.Visible
+end)
+
+-- Toggle with Q key (for PC)
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
+    if input.KeyCode == Enum.KeyCode.Q then
+        deleteButton.Visible = not deleteButton.Visible
+    end
+end)
